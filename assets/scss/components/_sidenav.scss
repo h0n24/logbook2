@@ -20,6 +20,10 @@ html .mat-body[style] {
     background-color: color.$toolbars;
   }
 
+  app-sidenav mat-accordion mat-expansion-panel {
+    opacity: 0.4;
+  }
+
   .mat-accordion.mat-accordion_sidenav-new
     .mat-expansion-panel.is-active
     .mat-expansion-panel-header {
@@ -52,7 +56,7 @@ html .mat-body[style] {
     }
   }
 
-  // ikona rozvrh hodin
+  // malá ikonka
   a:has([aria-describedby*="cdk-describedby-message-"]) {
     &:after {
       font-size: 0.6rem;
@@ -69,31 +73,29 @@ html .mat-body[style] {
     }
   }
 
-  #mat-expansion-panel-header-1 a:has(mat-icon),
-  #mat-expansion-panel-header-31 a:has(mat-icon) {
+  // ikona rozvrh hodin
+  a:has(.logbook-rework-sidemenu-schedule) {
     &:after {
       content: "R";
     }
   }
 
   // ikona účast
-  #mat-expansion-panel-header-2 a:has(mat-icon),
-  #mat-expansion-panel-header-32 a:has(mat-icon) {
+  a:has(.logbook-rework-sidemenu-attendance) {
     &:after {
       content: "Ú";
     }
   }
 
   // ikona DÚ
-  #mat-expansion-panel-header-4 a:has(mat-icon),
-  #mat-expansion-panel-header-34 a:has(mat-icon) {
+  a:has(.logbook-rework-sidemenu-homework) {
     &:after {
       content: "D";
     }
   }
 
-  #mat-expansion-panel-header-6 a:has(mat-icon),
-  #mat-expansion-panel-header-36 a:has(mat-icon) {
+  // ikona materiály
+  a:has(.logbook-rework-sidemenu-materials) {
     &:after {
       content: "M";
     }
@@ -105,26 +107,29 @@ mat-accordion {
   flex-direction: column;
 }
 
-mat-expansion-panel:has(#mat-expansion-panel-header-0),
-mat-expansion-panel:has(#mat-expansion-panel-header-3),
-mat-expansion-panel:has(#mat-expansion-panel-header-5),
-mat-expansion-panel:has(#mat-expansion-panel-header-7),
-mat-expansion-panel:has(#mat-expansion-panel-header-8),
-mat-expansion-panel:has(#mat-expansion-panel-header-9),
-mat-expansion-panel:has(#mat-expansion-panel-header-30),
-mat-expansion-panel:has(#mat-expansion-panel-header-33),
-mat-expansion-panel:has(#mat-expansion-panel-header-35),
-mat-expansion-panel:has(#mat-expansion-panel-header-37),
-mat-expansion-panel:has(#mat-expansion-panel-header-38),
-mat-expansion-panel:has(#mat-expansion-panel-header-39) {
-  order: 1;
+app-sidenav mat-accordion {
+  mat-expansion-panel:has(
+      .logbook-rework-sidemenu-schedule,
+      .logbook-rework-sidemenu-attendance,
+      .logbook-rework-sidemenu-homework,
+      .logbook-rework-sidemenu-materials
+    ) {
+    opacity: 1 !important;
+  }
+}
+
+mat-expansion-panel:has(.logbook-rework-sidemenu-schedule),
+mat-expansion-panel:has(.logbook-rework-sidemenu-attendance),
+mat-expansion-panel:has(.logbook-rework-sidemenu-homework),
+mat-expansion-panel:has(.logbook-rework-sidemenu-materials) {
+  order: -1;
   .mat-icon {
     color: rgb(24, 24, 27, 0.3);
   }
 }
 
-mat-expansion-panel:has(#mat-expansion-panel-header-0):before,
-mat-expansion-panel:has(#mat-expansion-panel-header-30):before {
+mat-expansion-panel:has(.logbook-rework-sidemenu-attendance)
+  + mat-expansion-panel:before {
   content: " ";
   display: block;
   position: relative;

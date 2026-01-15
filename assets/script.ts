@@ -6,6 +6,7 @@ import { checkForUrlChanges, observeProgressBar } from "./ts/_loading/loading";
 import { changeDocumentLanguage } from "./ts/_loading/language";
 import { autoLogin, onLogout } from "./ts/_loading/autoLogin";
 import { getTranslations } from "./ts/_loading/translations";
+import { sidemenu } from "./ts/_loading/sidemenu";
 
 import { attendance } from "./ts/attendance/attendance"; // TODO: incorporate replaceDates
 import { homeworkMulti } from "./ts/homework/homework-multi";
@@ -51,14 +52,23 @@ function materialsPageLoaded() {
   materials();
 }
 
+function withSidemenu(handler) {
+  return (url) => {
+    handler(url);
+    sidemenu();
+  };
+}
+
 const urlHandlers = {
-  "https://lb.itstep.org/auth/login": loginPageLoaded,
-  "https://lb.itstep.org/attendance": attendancePageLoaded,
-  "https://lb.itstep.org/homework": homeworkMultiPageLoaded,
-  "https://lb.itstep.org/homework/homeworks": homeworkSinglePageLoaded,
-  "https://lb.itstep.org/timetable": timetablePageLoaded,
-  "https://lb.itstep.org/materials": materialsPageLoaded,
-  default: anyOtherPageLoaded,
+  "https://lb.itstep.org/auth/login": withSidemenu(loginPageLoaded),
+  "https://lb.itstep.org/attendance": withSidemenu(attendancePageLoaded),
+  "https://lb.itstep.org/homework": withSidemenu(homeworkMultiPageLoaded),
+  "https://lb.itstep.org/homework/homeworks": withSidemenu(
+    homeworkSinglePageLoaded
+  ),
+  "https://lb.itstep.org/timetable": withSidemenu(timetablePageLoaded),
+  "https://lb.itstep.org/materials": withSidemenu(materialsPageLoaded),
+  default: withSidemenu(anyOtherPageLoaded),
 };
 
 (function () {
