@@ -113,10 +113,10 @@ function createHideEmptyRowsCheckbox(table: HTMLTableElement): void {
   checkbox.addEventListener("change", function () {
     const isChecked = (this as HTMLInputElement).checked;
     if (isChecked) {
-      table.classList.add("hide-empty-rows");
+      document.querySelectorAll("app-schedule-table table").forEach((current) => current.classList.add("hide-empty-rows"));
       label.innerText = "Zobrazuji pouze řádky s obsahem";
     } else {
-      table.classList.remove("hide-empty-rows");
+      document.querySelectorAll("app-schedule-table table").forEach((current) => current.classList.remove("hide-empty-rows"));
       label.innerText = "Skrýt řádky bez obsahu";
     }
   });
@@ -127,8 +127,7 @@ function createHideEmptyRowsCheckbox(table: HTMLTableElement): void {
 
   // Append to the table wrapper
   const tableWrapper = document.querySelector(".schedule__name") as HTMLElement;
-  tableWrapper.innerHTML = "";
-  tableWrapper.appendChild(newDiv);
+  tableWrapper?.appendChild(newDiv);
 }
 
 function hideRowsWithEmptyContent() {
@@ -137,9 +136,10 @@ function hideRowsWithEmptyContent() {
   ) as HTMLTableElement;
   if (!table) return;
 
-  table.classList.add("hide-empty-rows");
+  const checkbox = document.querySelector<HTMLInputElement>("#hideEmptyRows");
+  table.classList.toggle("hide-empty-rows", checkbox?.checked ?? true);
 
-  const rows = table.querySelectorAll("tr") as NodeListOf<HTMLTableRowElement>;
+  const rows = table.querySelectorAll("tbody tr") as NodeListOf<HTMLTableRowElement>;
 
   const firstContentRowIndex = getFirstContentRowIndex(rows);
   const allRowsEmpty = firstContentRowIndex === -1;
@@ -164,21 +164,9 @@ function hideRowsWithEmptyContent() {
 // Add right-click to menu
 export function hideEmptyRows() {
   try {
-    // Detect if table changes its data
-    const observer = new MutationObserver(function () {
-      hideRowsWithEmptyContent();
-    });
-
-    const table = document.querySelector(
-      "app-schedule-table tbody"
-    ) as HTMLElement;
-    observer.observe(table, {
-      childList: true,
-    });
-
-    // Hide rows with empty content (default)
+    // timetable.ts owns the observer, including table replacements.
     hideRowsWithEmptyContent();
   } catch (error) {
-    // Handle errors if necessary
+    console.error("Logbook: nepodařilo se upravit prázdné řádky rozvrhu.", error);
   }
 }

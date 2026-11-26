@@ -139,8 +139,10 @@ function icalEvent(
   let event = "";
 
   // default variables
-  let startISO = formatIsoDateString(startDate);
-  let endISO = formatIsoDateString(endDate);
+  // Stored dates are UTC instants. Keep the Z suffix instead of interpreting
+  // UTC clock values as Prague wall time a second time.
+  let startISO = formatIsoDateString(startDate, false);
+  let endISO = formatIsoDateString(endDate, false);
   let dtstampISO = formatIsoDateString(new Date(), false);
 
   let latitude = 49.216529;
@@ -155,13 +157,13 @@ function icalEvent(
   }
 
   // Example: DTEND;TZID=Europe/Prague:20240414T203700
-  event += `DTEND;TZID=Europe/Prague:${endISO}\r\n`;
+  event += `DTEND:${endISO}\r\n`;
 
   // Example: DTSTAMP:20240412T230040Z
   event += `DTSTAMP:${dtstampISO}\r\n`;
 
   // Example: DTSTART;TZID=Europe/Prague:20240414T193700
-  event += `DTSTART;TZID=Europe/Prague:${startISO}\r\n`;
+  event += `DTSTART:${startISO}\r\n`;
 
   if (isOffline) {
     // Example: X-CANT-HANDLE:49.216529\;16.5855978\;
@@ -269,14 +271,15 @@ function getStoredItems() {
 }
 
 function filterFutureEvents(items) {
-  const todayString = new Date().toISOString();
-  return items.filter((item) => item.dateTo > todayString);
+  const now = Date.now();
+  return items.filter((item) => Number.isFinite(Date.parse(item.dateFrom)) && Date.parse(item.dateTo) > now);
 }
 
 function updateDownloadButtonText(itemsCount) {
   const downloadIcalSpan = document.querySelector("#download-ical span");
   if (downloadIcalSpan) {
-    downloadIcalSpan.textContent = `(${itemsCount} událostí)`;
+    const text = `(${itemsCount} událostí)`;
+    if (downloadIcalSpan.textContent !== text) downloadIcalSpan.textContent = text;
   }
 }
 
@@ -311,10 +314,8 @@ function generateICalBody(events) {
       item.subject
     }`;
     const newGroup = `Skupina: ${item.group}`;
-    const DSToffsetInHours = new Date(item.dateFrom).getTimezoneOffset() / 60;
-
-    const newDateFrom = parseDate(item.dateFrom, DSToffsetInHours);
-    const newDateTo = parseDate(item.dateTo, DSToffsetInHours);
+    const newDateFrom = new Date(item.dateFrom);
+    const newDateTo = new Date(item.dateTo);
 
     icalBody += icalEvent(
       newSubject,
@@ -326,13 +327,6 @@ function generateICalBody(events) {
   });
 
   return icalBody;
-}
-
-function parseDate(dateString, DSToffsetInHours) {
-  const oldDate = dateString.replace("T", " ").replace("Z", "");
-  const offsetSign = DSToffsetInHours >= 0 ? "-" : "+";
-  const offsetHours = Math.abs(DSToffsetInHours).toString().padStart(2, "0");
-  return new Date(`${oldDate} GMT${offsetSign}${offsetHours}:00`);
 }
 
 function downloadICalFile(icalData) {
@@ -377,7 +371,8 @@ export function generateICalFromSchedule() {
 
     const downloadLink = createDownloadLink(itemsCount);
 
-    const scheduleTop = document.querySelector("app-timetable-filters");
+    const scheduleTop = document.querySelector("app-timetable-filters") ||
+      document.querySelector("app-timetable > div[sticky-element]");
     if (scheduleTop) {
       scheduleTop.prepend(downloadLink);
     }

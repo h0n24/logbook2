@@ -1,5 +1,12 @@
 @use "abstracts/color";
 
+// Lessons are absolutely positioned and keep their original duration height
+// after empty rows are hidden. Clip them to the remaining table bounds without
+// creating a scroll container that would interfere with sticky column headers.
+html app-timetable app-schedule-table table.hide-empty-rows {
+  clip-path: inset(0);
+}
+
 html {
   .mat-body[style] app-timetable {
     // custom functionality from javascript
